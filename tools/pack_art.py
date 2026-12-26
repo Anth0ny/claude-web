@@ -9,11 +9,13 @@ ART = os.path.join(GAME, 'art'); os.makedirs(ART, exist_ok=True); CAST = 'emily 
 VIEWS = '''exterior hall hall_w library library_w library_e lounge lounge_e dome workshop darkroom chamber chamber0 gather hood c_portrait c_chalk c_desk c_orrery
 c_comparator c_typewriter c_cabinet c_radio c_camera c_drive c_dials c_hatch c_hatch_open c_laptop c_bench c_photo c_trays c_trunk c_shelf c_shelf0 c_scale'''.split()
 def newer(src, dst): return not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst)
+DARK = dict(c_trunk=.68, c_hatch_open=.74, c_hatch=.84, c_drive=.8)      # pictures that need their shadows opened up, as a gamma
 def put(src, name, size=None, q=88, mode=None):
     dst = os.path.join(ART, name + '.webp')
     if not newer(src, dst): return
     im = Image.open(src); im = im.convert(mode or ('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB'))
     if size and im.size != size: im = im.resize(size, Image.LANCZOS)
+    if name in DARK: im = im.point([round(255 * (v / 255) ** DARK[name]) for v in range(256)] * len(im.getbands()))
     im.save(dst, quality=q, method=5, alpha_quality=92); os.utime(dst, (os.path.getmtime(src),) * 2)
 def lift(src, name, gain, gamma, trim=False):
     """Brighten the loose pieces, which are lit by a dark room, and trim icons to fill their slot."""
