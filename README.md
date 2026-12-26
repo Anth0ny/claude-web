@@ -1,31 +1,38 @@
-# Candy Drew: The Secret of the Golden Gumdrop
+# Midnight at Vesper Observatory
 
-A point-and-click mystery in the spirit of Nancy Drew, set in a candy manor on a snowy night.
-The Golden Gumdrop has vanished, the road is snowed in, and one of six people took it:
-**Kayla, Emily, Mariah, Olivia, Anthony or Julie**. The thief, the clues and the puzzle answers change every game.
+An original first-person mystery game for the browser. You are a detective, snowed in at a mountaintop observatory on the night its famous comet returns. The clock drive has been wrecked, a voice whispers in the walls, and a blue lantern burns in an empty dome. Question six people, solve the puzzles, find the lost Vesper Stone and name the thief.
+
+The people: **Julie** (director), **Kayla** (astronomer), **Emily** (archivist), **Anthony** (caretaker), **Olivia** (auction house valuer) and **Mariah** (ghost show host).
+
+The story, setting, characters, puzzles, artwork and music are original. It isn't based on or connected to any published game or book series.
 
 ## Play
 
 Open `index.html` in a browser. There is nothing to install or build.
-(To serve it instead: `python3 -m http.server`, then visit http://localhost:8000.)
 
-- Click or tap things in a room to look at them, and people to question them.
-- `M` map, `N` notebook, `H` hint, `Space` next line, `Esc` close.
-- **Junior** marks what to click and checks suspects against your clues. **Senior** has harder puzzles and leaves the deduction to you.
-- Progress saves in the browser.
+- Click things to look at them, doors to go through them, and people to talk to them. Arrows at the edges turn you around or step you back.
+- **Bag** holds what you have found, **Journal** holds clues, people and a to-do list, and **Phone** calls Julie for a hint.
+- Keys: arrow keys turn and step back, `Space` skips a line, `H` shows what can be clicked, `J` journal, `B` bag, `Esc` closes.
+- **Stargazer** mode has a to-do list, gentler puzzles and more time. **Astronomer** mode has none of that.
+- The game saves by itself in the browser.
 
-## Graphics
+## How it is made
 
-Every scene is painted by code on a native 1920 × 1080 canvas, and puzzles are drawn at the screen's own pixel density.
-Tall or narrow windows stack the picture above the text.
+- Rooms and characters are 3D scenes rendered to 1920 x 1080 pictures with Blender. `tools/render/` holds the scene scripts.
+- Characters speak every line, with mouth shapes matched to the recording.
+- `js/story.js` holds the whole script, clues and documents. `js/scenes.js` holds the rooms and what can be clicked.
+- `js/puzzles.js`, `js/people.js`, `js/audio.js` and `js/game.js` run the game. `js/data.js` is generated.
 
-## Where things are
+After changing spoken lines, run `node tools/lines.js > lines.json`, then `tools/voice.py`, then `tools/pack_art.py`.
 
-| File | What it holds |
-| --- | --- |
-| `js/story.js` | Names, roles, dialogue, clues, hints and endings |
-| `js/cast.js` | How the six characters look. Edit `LOOKS` for skin, hair, eye and clothing colours |
-| `js/scenes.js` | The seven rooms and the title poster |
-| `js/puzzles.js` | The eight puzzles |
-| `js/game.js` | Rooms, conversations, notebook, accusation and saving |
-| `js/art.js`, `js/sound.js` | Drawing helpers, and the synthesised music and effects |
+`node tools/play.js easy 1280 720` plays the whole game in a browser and reports any problem (needs Playwright).
+
+## Credits
+
+| Part | Source | Licence |
+| --- | --- | --- |
+| Body, hair and clothing models | MakeHuman community data, from the `ara3d-data` package | CC0 |
+| Voices | Generated with Supertonic through sherpa-onnx | Model: OpenRAIL-M |
+| Instruments in the music | FluidR3 GM soundfont | MIT |
+| Fonts | Cinzel, Spectral, Caveat | OFL |
+| Font | Special Elite | Apache 2.0 |

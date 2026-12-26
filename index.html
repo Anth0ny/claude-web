@@ -2,64 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Candy Drew</title>
-<meta name="claude:search" content="Candy Drew is a point-and-click mystery game in the style of Nancy Drew, set in a candy manor on a snowy night. Players search seven illustrated rooms, question six suspects, solve candy puzzles such as match three, a cipher wheel and pipes, keep a detective notebook and accuse a thief who changes every game. Drawn in rich 1080p raspberry, mint and gold.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Limelight&family=Patrick+Hand&display=swap">
+<title>Midnight at Vesper Observatory</title>
+<meta name="claude:search" content="An original first-person mystery game. Question six suspects, solve puzzles and find the missing Vesper Stone in a snowed-in observatory.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main id="app" data-mode="title">
-  <div id="stage">
-    <canvas id="view" width="1920" height="1080" role="img" aria-label="Peppermint Manor on a snowy night, with the six suspects in front"></canvas>
+<div id="game">
+  <div id="stage" aria-live="off">
+    <img id="viewA" class="view" alt=""><img id="viewB" class="view" alt="">
+    <canvas id="actor" width="1920" height="1080" hidden></canvas>
+    <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
     <div id="spots"></div>
+    <button id="turnL" class="turn" hidden aria-label="Turn left"><span></span></button>
+    <button id="turnR" class="turn" hidden aria-label="Turn right"><span></span></button>
+    <button id="turnB" class="turn" hidden aria-label="Step back"><span></span></button>
+    <div id="hover" aria-hidden="true"></div>
+    <div id="timer" hidden></div>
   </div>
-
-  <section id="title">
-    <h1>Candy Drew</h1>
-    <p>The Secret of the Golden Gumdrop</p>
-    <div class="row">
-      <button id="resume" class="btn main" hidden>Continue the case</button>
-      <button id="junior" class="btn main">Junior detective</button>
-      <button id="senior" class="btn">Senior detective</button>
-    </div>
-    <small>Junior marks what to click and checks your clues. Senior leaves the thinking to you.</small>
-  </section>
-
-  <header id="hud">
-    <h2 id="place"></h2>
-    <nav>
-      <button id="b-map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Map</span></button>
-      <button id="b-book" aria-label="Notebook"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 3v18M12 8h4M12 12h4M3.5 7H7M3.5 12H7M3.5 17H7"/></svg><span>Notebook</span></button>
-      <button id="b-hint" aria-label="Hint line"><svg viewBox="0 0 24 24"><path d="M4 9c4-5 12-5 16 0l-2 3-4-1.5V8.5h-4V10.5L6 12zM8 12l-2 7h12l-2-7M12 13.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6z"/></svg><span>Hint</span></button>
-      <button id="b-sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg><span>Sound</span></button>
-      <button id="b-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
-    </nav>
-  </header>
-
-  <footer id="foot">
-    <p id="goal"></p>
-    <div id="tray" aria-label="Things you have found"></div>
-    <button id="gather" class="btn main" hidden>Gather everyone</button>
-  </footer>
-
-  <section id="topics" aria-label="Questions"></section>
-  <section id="dlg" aria-live="polite">
-    <h3 id="who"></h3>
-    <p id="line"></p>
-    <button id="next" class="btn small">Next</button>
-  </section>
-  <section id="lineup" aria-label="Suspects"></section>
+  <div id="say" hidden><b id="sayWho"></b><p id="sayText" aria-live="polite"></p><button id="sayNext" class="quiet">Next</button></div>
+  <div id="ask" hidden></div>
+  <nav id="bar" hidden aria-label="Detective's kit">
+    <span id="place"></span>
+    <button id="bBag"><img src="art/ic_key.webp" alt=""><span>Bag</span></button>
+    <button id="bJournal"><img src="art/ic_journal.webp" alt=""><span>Journal</span></button>
+    <button id="bPhone"><img src="art/ic_phone.webp" alt=""><span>Phone</span></button>
+    <button id="bLook"><span>Show spots</span></button>
+    <button id="bMenu"><span>Menu</span></button>
+  </nav>
   <div id="toast" role="status"></div>
-  <div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-</main>
-<script src="js/art.js"></script>
-<script src="js/cast.js"></script>
-<script src="js/scenes.js"></script>
+</div>
+<div id="title"></div>
+<div id="panel" hidden role="dialog" aria-modal="true"></div>
+<div id="shade"></div>
+<noscript>This game needs JavaScript.</noscript>
 <script src="js/story.js"></script>
-<script src="js/sound.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/people.js"></script>
 <script src="js/puzzles.js"></script>
 <script src="js/game.js"></script>
 </body>
