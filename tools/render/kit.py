@@ -187,7 +187,7 @@ def disc(x,y,z,r,m,rot=(0,0,0),n=48):
     for i in range(n): u.data[i].uv=(.5+.5*math.cos(2*math.pi*i/n),.5+.5*math.sin(2*math.pi*i/n))
     o.location=(x,y,z); o.rotation_euler=rot; return o
 def frame_pic(x,y,z,w,h,tex,rz=0,fr='#8a6428',b=.07,tilt=0):
-    c,s=math.cos(rz),math.sin(rz); P=lambda a,q:(x+a*c-q*s,y+a*s+q*c); m=brass(fr,.38); o=[plane(*P(0,-.02),z,w,h,pic(tex,rough=.6,coat=.05),(0,0,rz))]
+    c,s=math.cos(rz),math.sin(rz); P=lambda a,q:(x+a*c-q*s,y+a*s+q*c); m=brass(fr,.38); o=[plane(*P(0,-.02),z,w,h,pic(tex,rough=1.0,coat=0,spec=.02),(0,0,rz))]
     for a in(-w/2-b/2,w/2+b/2): o.append(box(*P(a,-.02),z-h/2-b,b,.05,h+2*b,m,rz,bev=.016))
     for q in(z-h/2-b,z+h/2): o.append(box(*P(0,-.02),q,w+.01,.05,b,m,rz,bev=.016))
     return o
