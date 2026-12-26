@@ -276,9 +276,11 @@ async function begin() {
 }
 
 /* ---------- fitting the screen ---------- */
-function fit() { const w = innerWidth, hh = innerHeight, k = Math.min(w / 16, hh / 9), st = $('stage'); st.style.width = Math.round(k * 16) + 'px'; st.style.height = Math.round(k * 9) + 'px'; document.documentElement.style.setProperty('--u', k * 9 / 1080 + 'px'); document.documentElement.classList.toggle('tall', hh > w * 1.05); }
+function fit() { const w = innerWidth, hh = innerHeight, k = Math.min(w / 16, hh / 9), st = $('stage'); st.style.width = Math.round(k * 16) + 'px'; st.style.height = Math.round(k * 9) + 'px'; document.documentElement.style.setProperty('--u', k * 9 / 1080 + 'px'); document.documentElement.classList.toggle('tall', hh > w * 1.05); document.documentElement.style.setProperty('--below', 64 + Math.round(k * 9) + 'px'); }
 addEventListener('resize', fit); fit(); applyOpts();
-try { window.claude?.hot?.snapshot?.(() => ({ S, playing })); } catch { /* not running as an artifact */ }
-titleScreen();
+/* When a new version of the page loads, carry on from the same place. */
+const boot = d => { if (d?.playing && d.S?.view) { S = Object.assign(fresh(), d.S); addEventListener('pointerdown', () => Sound.start(), { once: true }); begin(); } else titleScreen(); };
+const hot = window.claude?.hot; try { hot?.snapshot?.(() => ({ S, playing })); } catch { /* not running as an artifact */ }
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 window.Vesper = { get state() { return S; }, set, show, s };       // used by tools/play.js
 })();

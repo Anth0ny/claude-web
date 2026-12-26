@@ -25,7 +25,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 After changing spoken lines, run `node tools/lines.js > lines.json`, then `tools/voice.py`, then `tools/pack_art.py`.
 
-`node tools/play.js easy 1280 720` plays the whole game in a browser and reports any problem (needs Playwright).
+`node tools/play.js easy 1280 720` plays the whole game in a browser and reports any problem, and `node tools/lose.js` checks the wrong turns (both need Playwright).
 
 ## Credits
 

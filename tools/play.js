@@ -57,6 +57,6 @@ const [mode = 'easy', W = 1280, H = 720, shots = '', part = 'all'] = process.arg
     await skip('.suspects'); await wait(500); await snap('suspects'); await p.locator('.suspects button', { hasText: 'Olivia' }).click(); await wait(500); await skip('.suspects'); await p.locator('.suspects button', { hasText: 'Emily' }).click(); await wait(500); await skip('.proofs'); await snap('proofs');
     await p.locator('.proofs button', { hasText: 'A brooch in the glass' }).click(); await wait(500); await skip('.proofs'); await p.locator('.proofs button', { hasText: 'A slip of the tongue' }).click(); await wait(900); await snap('confess'); await skip('.ending'); await wait(700); await snap('ending'); await need('solved');
     await p.click('text=Back to the title'); await wait(800); assert(await p.isVisible('#title'));
-  } catch (e) { err.push(`stuck at "${where}": ${e.message.split('\n').slice(0, 4).join(' ')}`); await p.screenshot({ path: path.join(shots || '/tmp', `stuck_${mode}${W}_${part}.png`) }).catch(() => {}); }
+  } catch (e) { err.push(`stuck at "${where}": ${e.message.split('\n').slice(0, 4).join(' ')}`); await p.screenshot({ path: path.join(shots || require('os').tmpdir(), `stuck_${mode}${W}_${part}.png`) }).catch(() => {}); }
   finally { console.log(missing.size ? 'missing files: ' + [...missing].join(', ') : 'no missing files'); console.log(err.length ? 'FAILED\n' + err.join('\n') : `PASSED ${mode} ${W}x${H} ${part}`); await b.close(); process.exitCode = err.length ? 1 : 0; }
 })();
