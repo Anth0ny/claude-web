@@ -2,6 +2,7 @@
 usage: python pack_art.py <render folder> <texture folder> <voice folder> <lines.json> <game folder> [preview folder]
 Anything not rendered yet is filled in from the preview folder, scaled up."""
 import glob, json, os, sys
+import numpy as np
 from PIL import Image
 OUT, TEX, VO, LINES, GAME = sys.argv[1:6]; PV = sys.argv[6] if len(sys.argv) > 6 else None
 ART = os.path.join(GAME, 'art'); os.makedirs(ART, exist_ok=True); CAST = 'emily julie kayla mariah olivia anthony'.split(); missing = []
@@ -14,6 +15,13 @@ def put(src, name, size=None, q=88, mode=None):
     im = Image.open(src); im = im.convert(mode or ('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB'))
     if size and im.size != size: im = im.resize(size, Image.LANCZOS)
     im.save(dst, quality=q, method=5, alpha_quality=92); os.utime(dst, (os.path.getmtime(src),) * 2)
+def lift(src, name, gain, gamma, trim=False):
+    """Brighten the loose pieces, which are lit by a dark room, and trim icons to fill their slot."""
+    dst = os.path.join(ART, name + '.webp'); im = Image.open(src).convert('RGBA'); a = np.asarray(im).astype(float) / 255
+    a[..., :3] = np.clip(a[..., :3] * gain, 0, None) ** gamma; a[..., :3] = np.where(a[..., :3] > .8, .8 + .2 * np.tanh((a[..., :3] - .8) / .2), a[..., :3]); im = Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8'))
+    if trim:
+        x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); n = int(max(x1 - x0, y1 - y0) * 1.06); c = Image.new('RGBA', (n, n)); c.paste(im.crop((x0, y0, x1, y1)), ((n - x1 + x0) // 2, (n - y1 + y0) // 2)); im = c.resize((256, 256), Image.LANCZOS)
+    im.save(dst, quality=90, method=5, alpha_quality=92)
 boxes, faces = {}, {}
 for v in VIEWS:
     a, b = f'{OUT}/{v}.png', f'{PV}/{v}.png'
@@ -42,10 +50,20 @@ for n in CAST:
     if os.path.exists(ch):
         a = Image.open(bg).convert('RGB').resize((1920, 1080)); b = Image.open(ch).convert('RGBA').resize((1920, 1080)); a.paste(b, (0, 0), b); ex, ey = faces[n]['eye']
         a.crop((ex - 260, ey - 290, ex + 260, ey + 360)).resize((320, 400), Image.LANCZOS).save(f'{ART}/p_{n}.webp', quality=88)
-for f in glob.glob(f'{OUT}/pz_*.png') + glob.glob(f'{OUT}/ic_*.png'): put(f, os.path.basename(f)[:-4], None, 88)
+for f in glob.glob(f'{OUT}/pz_*.png') + glob.glob(f'{OUT}/ic_*.png'):
+    n = os.path.basename(f)[:-4]
+    if n.startswith('ic_'): lift(f, n, *((2.1, .62) if n in ('ic_gear', 'ic_key') else (1.7, .8) if n not in ('ic_phone', 'ic_letter', 'ic_typed') else (1.45, .85)), trim=True)
+    elif n[3:7] in ('gear', 'arm0', 'arm1', 'arm2', 'arm3', 'arm4') and n != 'pz_gearboard' or n[3] == 'w': lift(f, n, 2.5, .6)
+    else: put(f, n, None, 88)
 for c in 'ab': put(f'{OUT}/plate_{c}.jpg', f'plate_{c}', None, 82)
 if os.path.exists(f'{OUT}/photo.png'): put(f'{OUT}/photo.png', 'photo', None, 88)
 for k in ('dial_ra', 'dial_dec'): put(f'{OUT}/{k}.png', k, None, 88)
+box = None                                              # weights share one crop, so the heavier ones still look bigger
+for w in (11, 7, 5, 3, 2):
+    f = f'{ART}/pz_w{w}.webp'
+    if os.path.exists(f):
+        im = Image.open(f).convert('RGBA'); b = im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); box = box or b; h = box[3] - box[1]; c = (b[0] + b[2]) // 2; wd = box[2] - box[0]
+        im.crop((c - wd // 2 - 2, b[3] - h - 2, c + wd // 2 + 2, b[3] + 2)).save(f, quality=92, method=5)
 lips = json.load(open(f'{VO}/lips.json')); voice = {f"{l['who']}|{l['text']}": [l['id'], lips[l['id']]] for l in json.load(open(LINES))}
 with open(f'{GAME}/js/data.js', 'w') as f:
     f.write("/* Made by tools/pack_art.py. Hotspot boxes measured in the 3D scenes, face positions, and the lip-sync track of every line. */\n'use strict';\n")
