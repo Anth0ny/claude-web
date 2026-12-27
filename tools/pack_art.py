@@ -24,6 +24,12 @@ def lift(src, name, gain, gamma, trim=False):
     if trim:
         x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); n = int(max(x1 - x0, y1 - y0) * 1.06); c = Image.new('RGBA', (n, n)); c.paste(im.crop((x0, y0, x1, y1)), ((n - x1 + x0) // 2, (n - y1 + y0) // 2)); im = c.resize((256, 256), Image.LANCZOS)
     im.save(dst, quality=90, method=5, alpha_quality=92)
+def melt(im, body, n=26):
+    """Fade the outer edge of a face picture into the still portrait, so the join never shows."""
+    a, b = (np.asarray(q).astype(float) / 255 for q in (im, body)); h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
+    f = np.clip(np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]) / n, 0, 1); f = (f * f * (3 - 2 * f))[..., None]
+    al = a[..., 3:] * f + b[..., 3:] * (1 - f); rgb = (a[..., :3] * a[..., 3:] * f + b[..., :3] * b[..., 3:] * (1 - f)) / np.maximum(al, 1e-4)
+    return Image.fromarray((np.clip(np.concatenate([rgb, al], 2), 0, 1) * 255).round().astype('uint8'))
 def teeth(im, closed, ey, much=1):
     """Whiten teeth left grey by the shadow of the mouth. Teeth are darker than the lips and less colourful, and lie next to the dark of the open mouth."""
     a = np.asarray(im).astype(float) / 255; c = np.asarray(closed).astype(float) / 255; h, w = a.shape[:2]; v = a[..., :3].max(2); sat = (v - a[..., :3].min(2)) / np.maximum(v, 1e-3)
@@ -54,13 +60,13 @@ for n in CAST:
     if done:
         f = json.load(open(f'{OUT}/t_{n}.json')); faces[n] = dict(box=f['box'], eye=[round(q) for q in f['eye']]); x0, y0, x1, y1 = f['box']; w, h = x1 - x0, y1 - y0; dst = f'{ART}/f_{n}.webp'
         if newer(f'{OUT}/f_{n}_sb.png', dst):
-            s = Image.new('RGBA', (w * 6, h * 4))
+            s = Image.new('RGBA', (w * 6, h * 4)); body = Image.open(f'{OUT}/t_{n}_ch.png').convert('RGBA').crop((x0, y0, x1, y1))
             for r, m in enumerate('nhws'):
                 for c, v in enumerate('01234b'):
                     im = Image.open(f'{OUT}/f_{n}_{m}{v}.png').convert('RGBA'); assert im.size == (w, h), (n, m, v, im.size, (w, h))
                     if v == '0': shut = im
                     elif v != 'b': im = teeth(im, shut, f['eye'][1] - y0, .5 if v == '4' else 1)
-                    s.paste(im, (c * w, r * h))
+                    s.paste(melt(im, body), (c * w, r * h))
             s.save(dst, quality=90, method=5, alpha_quality=92)
     else: missing.append(n + ' faces'); faces[n] = dict(box=[800, 100, 1120, 560], eye=[960, 320])
     # the small portrait for the journal and the finale

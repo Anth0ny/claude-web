@@ -36,7 +36,7 @@ const BOXES = {"exterior":{"door":[44.1,57.7,7.5,22.2],"sign":[63.9,67.3,15.5,10
 "c_shelf":{"stone":[30.2,0,38.3,65.2],"letter":[0,76.8,22.5,23.2]},
 "c_shelf0":{"letter":[0,76.8,22.5,23.2]},
 "c_scale":{"letter":[0.8,33.9,9.0,3.9],"scale":[36.4,8.2,34.5,88.7],"ladder":[71.4,0,28.6,100]}};
-const FACES = {"emily":{"box":[800,181,1136,665],"eye":[998,370]},"julie":{"box":[800,100,1120,560],"eye":[960,320]},"kayla":{"box":[800,100,1120,560],"eye":[960,320]},"mariah":{"box":[800,100,1120,560],"eye":[960,320]},"olivia":{"box":[800,100,1120,560],"eye":[960,320]},"anthony":{"box":[800,100,1120,560],"eye":[960,320]}};
+const FACES = {"emily":{"box":[800,181,1136,665],"eye":[998,370]},"julie":{"box":[790,186,1100,677],"eye":[971,370]},"kayla":{"box":[800,100,1120,560],"eye":[960,320]},"mariah":{"box":[800,100,1120,560],"eye":[960,320]},"olivia":{"box":[800,100,1120,560],"eye":[960,320]},"anthony":{"box":[760,183,1100,727],"eye":[961,371]}};
 const VOICE = {"julie|Detective! Thank goodness. You got up the mountain an hour before the snow closed the road.":["julie_8cb830","333403440000004440414133300000444410442443444224411404444334441444344444100"],
 "julie|I'm Julie. I run Vesper Observatory, for as long as there's still an observatory to run.":["julie_e76b27","1443444410001444444304413441314410000044444444433344443441314434444410"],
 "julie|Any news, Detective?":["julie_e0bc01","44444433321044000"],
