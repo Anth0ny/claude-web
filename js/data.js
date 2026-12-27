@@ -31,10 +31,11 @@ const BOXES = {"exterior":{"door":[44.1,57.7,7.5,22.2],"sign":[63.9,67.3,15.5,10
 "c_laptop":{"laptop":[28.5,24.4,45.0,72.9]},
 "c_bench":{"gears":[40.2,44.4,44.8,37.5]},
 "c_photo":{"photo":[21.6,0,56.0,100]},
-"c_trays":{"trays":[0,44.9,100,31.8]},
+"c_trays":{"trays":[0,52.6,100,19.8],"chart":[48.9,0,27.5,12.5]},
 "c_trunk":{"trunk":[15.8,10.4,72.5,89.6]},
-"c_shelf":{"stone":[30.1,0,39.3,63.6],"letter":[0,76.8,22.5,23.2]},
-"c_scale":{"stone":[10.9,6.8,14.7,21.9],"letter":[0.8,33.9,9.0,3.9],"scale":[36.4,8.2,34.5,88.7],"ladder":[71.4,0,28.6,100]}};
+"c_shelf":{"stone":[30.2,0,38.3,65.2],"letter":[0,76.8,22.5,23.2]},
+"c_shelf0":{"letter":[0,76.8,22.5,23.2]},
+"c_scale":{"letter":[0.8,33.9,9.0,3.9],"scale":[36.4,8.2,34.5,88.7],"ladder":[71.4,0,28.6,100]}};
 const FACES = {"emily":{"box":[800,100,1120,560],"eye":[960,320]},"julie":{"box":[800,100,1120,560],"eye":[960,320]},"kayla":{"box":[800,100,1120,560],"eye":[960,320]},"mariah":{"box":[800,100,1120,560],"eye":[960,320]},"olivia":{"box":[800,100,1120,560],"eye":[960,320]},"anthony":{"box":[800,100,1120,560],"eye":[960,320]}};
 const VOICE = {"julie|Detective! Thank goodness. You got up the mountain an hour before the snow closed the road.":["julie_8cb830","333403440000004440414133300000444410442443444224411404444334441444344444100"],
 "julie|I'm Julie. I run Vesper Observatory, for as long as there's still an observatory to run.":["julie_e76b27","1443444410001444444304413441314410000044444444433344443441314434444410"],

@@ -96,6 +96,6 @@ const LOOKS = {
   camera: s => s.has('footage') ? 'Mariah\'s night camera. It saw more than she wanted it to.' : 'A camera that films in the dark. It is pointed at the door, and the red light is on. I would love to see last night\'s footage.',
   trunk: s => s.has('radio') ? 'Locked. A luggage tag says "AFTER DARK: MICROPHONES, SPEAKERS, FOG". One foam slot inside the lid is probably empty.' : 'A heavy equipment trunk. Locked. The luggage tag says "AFTER DARK WITH MARIAH".',
   laptop: s => s.has('platehint') ? 'Her orbit program. The comet was bright enough to photograph from the middle of October 1911.' : 'A comet\'s orbit, drawn in glowing lines. One date is circled in red: October 1911. Underneath, Kayla has typed "THIS CAN\'T BE RIGHT".',
-  photo: 'It is Cordelia Vane, older, laughing, with four children and a wall of clocks. On the back: "The one that never shakes is the one to trust."',
+  photo: 'Cordelia Vane, the same face as the photograph in the library. There is no dust on this frame. On the back, in faded ink: "The safest place is the one that never shakes."',
 };
 if (typeof module !== 'undefined') module.exports = { VIEWS, LOOKS };

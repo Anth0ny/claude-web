@@ -268,21 +268,26 @@ def darkroom(st):
     rod((-1.65,.9,2.05),(1.65,.9,2.05),.003,paint('#a0a0a0',.6)); [ (plane(-1.3+i*.42,.9,1.89,.22,.28,pic(t,.4),(.04*(i%3),0,.1*(i%2)-.05)),box(-1.3+i*.42,.9,2.02,.012,.012,.05,wd)) for i,t in enumerate(('extsky.png','cordelia.jpg','starchart.jpg','cometsky.png','thorne.jpg','extsky.png','starchart.jpg')) if i!=3]
     lathe(.95,1.45,2.05,[(.05,0),(.08,.03),(.08,.14),(.05,.17)],glow('#ff1a0c',22.),28); point((.95,1.25,2.1),85,red,.08); point((-.9,.2,2.3),55,red,.15); area((0,-1.7,2.2),(0,1,1),1.2,45,(1,.12,.07)); d=door(1.66,-.6,-PI/2,.9,2.05); tag('to_library',d[0])
 def pallasite(x,y,z,r=.2,seed=3):
-    """the Vesper Stone: a cut slab of stony-iron meteorite full of golden-green crystals"""
-    rr=np.random.default_rng(seed); k=N('iron'); k.b.inputs['Base Color'].default_value=(.42,.42,.44,1); k.b.inputs['Metallic'].default_value=1; k.b.inputs['Roughness'].default_value=.28; n=k.n('ShaderNodeTexVoronoi'); n.inputs['Scale'].default_value=16; k.l(_co(k),n.inputs['Vector']); _bump(k,n.outputs[0],.25,.01)
-    o=[]; V=[];F=[]; S=28
-    for i in range(S): a=2*PI*i/S; q=r*(1+.13*math.sin(3*a+1)+.08*math.sin(5*a)); V+= [(q*math.cos(a),-.03,q*math.sin(a)),(q*math.cos(a)*.94,.045,q*math.sin(a)*.94)]
-    for i in range(S): j=(i+1)%S; F.append((i*2,i*2+1,j*2+1,j*2))
-    F+= [tuple(i*2 for i in range(S)),tuple(i*2+1 for i in reversed(range(S)))]; m=mesh('stone',V,F,k.m,bev=.006); m.location=(x,y,z+r); o.append(m)
-    g=N('olivine'); g.b.inputs['Base Color'].default_value=lin('#c2c430'); g.b.inputs['Roughness'].default_value=.03; g.b.inputs['Transmission Weight'].default_value=.8; g.b.inputs['Emission Color'].default_value=lin('#b8a010'); g.b.inputs['Emission Strength'].default_value=.12; g.b.inputs['Coat Weight'].default_value=1; pts=[]
-    for _ in range(3500):
-        a=rr.random()*2*PI; q=r*.9*math.sqrt(rr.random()); p=(q*math.cos(a),q*math.sin(a)); s=r*rr.uniform(.05,.14)
-        if all((p[0]-u)**2+(p[1]-v)**2>((s+t)*.93)**2 for u,v,t in pts): pts.append((*p,s))
-    for u,v,s in pts:
-        V=[tuple(np.array(w)/np.linalg.norm(w)*s*rr.uniform(.85,1.1)*np.array([1,.45,1])) for w in rr.normal(size=(26,3))]; from scipy.spatial import ConvexHull
-        h=ConvexHull(np.array(V)); c=mesh('cr',V,[tuple(int(i) for i in t) for t in h.simplices],g.m); c.data.update(); 
-        import bmesh; bm=bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(c.data); bm.free(); c.location=(x+u,y-.028,z+r+v); o.append(c)
-    return o
+    """the Vesper Stone: a cut and polished slab of stony-iron meteorite, its golden-green crystals set in a web of metal and lit from within"""
+    k=N('vesper'); b=k.b; co=_co(k); w=k.n('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=22; w.inputs['Detail'].default_value=3; k.l(co,w.inputs['Vector'])
+    mx=k.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='LINEAR_LIGHT'; mx.inputs[0].default_value=.017; k.l(co,mx.inputs[6]); k.l(w.outputs['Color'],mx.inputs[7]); P=mx.outputs[2]
+    def vor(feat,sc=27):
+        v=k.n('ShaderNodeTexVoronoi'); v.feature=feat; v.inputs['Scale'].default_value=sc; v.inputs['Randomness'].default_value=.92; k.l(P,v.inputs['Vector']); return v
+    e=vor('DISTANCE_TO_EDGE'); f=vor('F1'); sep=k.n('ShaderNodeSeparateColor'); k.l(f.outputs['Color'],sep.inputs[0])
+    mask=_ramp(k,e.outputs['Distance'],[(.055,0.),(.095,1.)]); deep=_ramp(k,e.outputs['Distance'],[(.07,.06),(.24,.34),(.5,1.)])
+    tint=_ramp(k,sep.outputs[0],[(0.,'#3a5606'),(.36,'#77860a'),(.72,'#c39a0a'),(1.,'#c67e06')])
+    base=k.n('ShaderNodeMix'); base.data_type='RGBA'; k.l(mask,base.inputs[0]); base.inputs[6].default_value=(.36,.36,.39,1); k.l(tint,base.inputs[7]); k.l(base.outputs[2],b.inputs['Base Color'])
+    inv=k.n('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1; k.l(mask,inv.inputs[1]); k.l(inv.outputs[0],b.inputs['Metallic'])
+    ro=k.n('ShaderNodeMapRange'); k.l(mask,ro.inputs[0]); ro.inputs[3].default_value=.3; ro.inputs[4].default_value=.05; k.l(ro.outputs[0],b.inputs['Roughness'])
+    k.l(tint,b.inputs['Emission Color']); m1=k.n('ShaderNodeMath'); m1.operation='MULTIPLY'; k.l(mask,m1.inputs[0]); k.l(deep,m1.inputs[1]); m2=k.n('ShaderNodeMath'); m2.operation='MULTIPLY'; k.l(m1.outputs[0],m2.inputs[0]); vr=k.n('ShaderNodeMapRange'); k.l(sep.outputs[1],vr.inputs[0]); vr.inputs[3].default_value=.5; vr.inputs[4].default_value=1.7; k.l(vr.outputs[0],m2.inputs[1]); k.l(m2.outputs[0],b.inputs['Emission Strength'])
+    b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.08; _bump(k,mask,.5,.006)
+    V=[];F=[]; S=72; T=[(-.036,.965),(-.026,1.),(.030,1.),(.044,.955)]
+    for i in range(S):
+        a=2*PI*i/S; q=r*(1+.10*math.sin(3*a+1)+.055*math.sin(5*a)+.018*math.sin(11*a+2)+.010*math.sin(17*a))
+        V+=[(q*t*math.cos(a),d,q*t*math.sin(a)) for d,t in T]
+    for i in range(S):
+        j=(i+1)%S; F+=[(i*4+n,i*4+n+1,j*4+n+1,j*4+n) for n in range(3)]
+    F+=[tuple(i*4 for i in range(S)),tuple(i*4+3 for i in reversed(range(S)))]; m=mesh('stone',V,F,k.m); m.location=(x,y,z+r*.97); m.rotation_euler=(-.10,0,0); return [m]
 def chamber(st):
     Rr=2.3; world('#06080e',.4); bm=brick('#7a5a48','#54392e','#241c18',2.6); ground(5,5,pic('floor_stone.jpg',.55),(1.6,1.6)); ringwall(Rr,0,3.2,bm,0,2*PI,72); lathe(0,0,3.2,[(Rr,0),(Rr*.7,.35),(Rr*.35,.5),(.4,.52)],bm,48,cap=False)
     # niche shelf with the stone
