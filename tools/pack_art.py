@@ -3,7 +3,7 @@ usage: python pack_art.py <render folder> <texture folder> <voice folder> <lines
 Anything not rendered yet is filled in from the preview folder, scaled up."""
 import glob, json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 OUT, TEX, VO, LINES, GAME = sys.argv[1:6]; PV = sys.argv[6] if len(sys.argv) > 6 else None
 ART = os.path.join(GAME, 'art'); os.makedirs(ART, exist_ok=True); CAST = 'emily julie kayla mariah olivia anthony'.split(); missing = []
 VIEWS = '''exterior hall hall_w library library_w library_e lounge lounge_e dome workshop darkroom chamber chamber0 gather hood c_portrait c_chalk c_desk c_orrery
@@ -24,6 +24,19 @@ def lift(src, name, gain, gamma, trim=False):
     if trim:
         x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); n = int(max(x1 - x0, y1 - y0) * 1.06); c = Image.new('RGBA', (n, n)); c.paste(im.crop((x0, y0, x1, y1)), ((n - x1 + x0) // 2, (n - y1 + y0) // 2)); im = c.resize((256, 256), Image.LANCZOS)
     im.save(dst, quality=90, method=5, alpha_quality=92)
+def teeth(im, closed, ey, much=1):
+    """Whiten teeth left grey by the shadow of the mouth. Teeth are darker than the lips and less colourful, and lie next to the dark of the open mouth."""
+    a = np.asarray(im).astype(float) / 255; c = np.asarray(closed).astype(float) / 255; h, w = a.shape[:2]; v = a[..., :3].max(2); sat = (v - a[..., :3].min(2)) / np.maximum(v, 1e-3)
+    ramp = lambda x, lo, hi: np.clip((x - lo) / (hi - lo), 0, 1); yy, xx = np.mgrid[0:h, 0:w]
+    area = (yy > ey + .22 * h) & (yy < .82 * h) & (abs(xx / w - .5) < .27) & (np.abs(a[..., :3] - c[..., :3]).max(2) > .06)
+    ys, xs = np.nonzero(area & (v < .2) & (yy < ey + .37 * h) & (abs(xx / w - .5) < .22))      # the dark of the mouth, not the shadow under the jaw
+    if len(ys) < 15: return im
+    y0, y1, x0, x1 = ys.min() - 2, ys.max() + .03 * h, np.percentile(xs, 2) - 3, np.percentile(xs, 98) + 3
+    m = area * (yy > y0) * (yy < y1) * (xx > x0) * (xx < x1) * ramp(sat, .46, .38) * ramp(v, .10, .22) * ramp(v, .73, .64)
+    if (m > .5).sum() < 25: return im
+    m = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))) / 255 * ramp(sat, .56, .44)
+    p = np.clip(np.log(.74) / np.log(np.percentile(v[m > .5], 85)), .48, 1); k = (v ** p)[..., None] * np.array([1, .935, .86]); a[..., :3] += (k - a[..., :3]) * m[..., None] * much
+    return Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8'))
 boxes, faces = {}, {}
 for v in VIEWS:
     a, b = f'{OUT}/{v}.png', f'{PV}/{v}.png'
@@ -44,7 +57,10 @@ for n in CAST:
             s = Image.new('RGBA', (w * 6, h * 4))
             for r, m in enumerate('nhws'):
                 for c, v in enumerate('01234b'):
-                    im = Image.open(f'{OUT}/f_{n}_{m}{v}.png').convert('RGBA'); assert im.size == (w, h), (n, m, v, im.size, (w, h)); s.paste(im, (c * w, r * h))
+                    im = Image.open(f'{OUT}/f_{n}_{m}{v}.png').convert('RGBA'); assert im.size == (w, h), (n, m, v, im.size, (w, h))
+                    if v == '0': shut = im
+                    elif v != 'b': im = teeth(im, shut, f['eye'][1] - y0, .5 if v == '4' else 1)
+                    s.paste(im, (c * w, r * h))
             s.save(dst, quality=90, method=5, alpha_quality=92)
     else: missing.append(n + ' faces'); faces[n] = dict(box=[800, 100, 1120, 560], eye=[960, 320])
     # the small portrait for the journal and the finale
