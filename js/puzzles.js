@@ -120,7 +120,7 @@ const Puzzle = {
       if (hiss) hiss.pause(); says.textContent = `"${lines[0][2]}"`; const a = Sound.speak(...VOICE.id('mariah', lines[0][2]));
       const w = setInterval(() => { if (a() >= 0) return; clearInterval(w); if (line++) return; says.textContent = `"${lines[1][2]}"`; Sound.speak(...VOICE.id('mariah', lines[1][2])); el.append(h('div', { class: 'after' }, h('p', {}, 'Ghosts do not do retakes. I slide the back off the radio. Taped inside is a small modern speaker, with a sticker that says "After Dark".'), h('button', { class: 'main', onclick: () => api.done() }, 'Make a note'))); }, 120);
     }
-    upd(); el.append(h('p', { class: 'lead' }, 'The radio is warm, and humming. Turn the dial slowly and listen.'), h('div', { class: 'radio' }, out, h('div', { class: 'band' }, ...[600, 800, 1000, 1200, 1400, 1600].map(v => h('span', { style: `left:${(v - 540) / 10.6}%` }, v)), needle), knob, bars), says);
+    upd(); el.append(h('p', { class: 'lead' }, 'The radio is warm, and humming. Turn the dial slowly and listen.'), h('div', { class: 'radio' }, out, h('div', { class: 'band' }, ...[600, 800, 1000, 1200, 1400, 1600].map(v => h('span', { style: v < 1600 ? `left:${(v - 540) / 10.6}%` : 'left: auto; right: .3em; transform: none' }, v)), needle), knob, bars), says);
     return () => { clearInterval(t); if (hiss) hiss.pause(); Sound.hush(); };
   },
 
